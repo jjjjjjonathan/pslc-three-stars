@@ -1,0 +1,31 @@
+{
+  "bundler": "vite",
+  "projectName": "pslc-three-stars",
+  "mode": "file-router",
+  "typescript": true,
+  "packageManager": "pnpm",
+  "includeExamples": true,
+  "tailwind": true,
+  "projectPreset": "default",
+  "routerOnly": false,
+  "addOnOptions": {
+    "drizzle": {
+      "database": "postgresql"
+    }
+  },
+  "git": true,
+  "install": true,
+  "intent": true,
+  "version": 1,
+  "framework": "react",
+  "chosenAddOns": [
+    "prettier",
+    "railway",
+    "drizzle",
+    "shadcn",
+    "better-auth",
+    "tRPC",
+    "form",
+    "tanstack-query"
+  ]
+}
