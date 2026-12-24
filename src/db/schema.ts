@@ -1,14 +1,6 @@
-import { pgTable, serial, text, timestamp } from 'drizzle-orm/pg-core'
+import { pgTable, text, timestamp, boolean, index } from 'drizzle-orm/pg-core'
 
-export const todos = pgTable('todos', {
-  id: serial().primaryKey(),
-  title: text().notNull(),
-  createdAt: timestamp('created_at').defaultNow(),
-})
-
-import { boolean, index } from 'drizzle-orm/pg-core'
-
-export const user = pgTable('user', {
+export const user = pgTable('users', {
   id: text('id').primaryKey(),
   name: text('name').notNull(),
   email: text('email').notNull().unique(),
@@ -22,7 +14,7 @@ export const user = pgTable('user', {
 })
 
 export const session = pgTable(
-  'session',
+  'sessions',
   {
     id: text('id').primaryKey(),
     expiresAt: timestamp('expiresAt').notNull(),
@@ -41,7 +33,7 @@ export const session = pgTable(
 )
 
 export const account = pgTable(
-  'account',
+  'accounts',
   {
     id: text('id').primaryKey(),
     accountId: text('accountId').notNull(),
@@ -65,7 +57,7 @@ export const account = pgTable(
 )
 
 export const verification = pgTable(
-  'verification',
+  'verifications',
   {
     id: text('id').primaryKey(),
     identifier: text('identifier').notNull(),
