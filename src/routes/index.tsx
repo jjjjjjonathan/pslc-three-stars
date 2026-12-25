@@ -10,7 +10,7 @@ function App() {
   const { data: session, isPending } = authClient.useSession();
 
   if (isPending) {
-    return <Loading />;
+    return <Pending />;
   }
 
   if (!session?.user) {
@@ -100,7 +100,7 @@ function App() {
   );
 }
 
-function Loading() {
+function Pending() {
   return (
     <main className='demo-page demo-center'>
       <div className='h-5 w-5 animate-spin rounded-full border-2 border-neutral-200 border-t-neutral-900 dark:border-neutral-800 dark:border-t-neutral-100' />
