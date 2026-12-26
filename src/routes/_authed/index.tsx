@@ -1,22 +1,10 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { authClient } from '#/lib/auth-client';
-import Login from '#/components/Login';
 
-export const Route = createFileRoute('/')({
+export const Route = createFileRoute('/_authed/')({
   component: App,
 });
 
 function App() {
-  const { data: session, isPending } = authClient.useSession();
-
-  if (isPending) {
-    return <Pending />;
-  }
-
-  if (!session?.user) {
-    return <Login authClient={authClient} />;
-  }
-
   return (
     <main className='page-wrap px-4 pt-14 pb-8'>
       <section className='island-shell rise-in relative overflow-hidden rounded-4xl px-6 py-10 sm:px-10 sm:py-14'>

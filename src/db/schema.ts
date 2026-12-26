@@ -1,4 +1,4 @@
-import { pgTable, text, timestamp, boolean, index } from 'drizzle-orm/pg-core'
+import { pgTable, text, timestamp, boolean, index } from 'drizzle-orm/pg-core';
 
 export const user = pgTable('users', {
   id: text('id').primaryKey(),
@@ -11,7 +11,7 @@ export const user = pgTable('users', {
     .notNull()
     .defaultNow()
     .$onUpdate(() => new Date()),
-})
+});
 
 export const session = pgTable(
   'sessions',
@@ -30,7 +30,7 @@ export const session = pgTable(
       .references(() => user.id, { onDelete: 'cascade' }),
   },
   (table) => [index('session_userId_idx').on(table.userId)],
-)
+);
 
 export const account = pgTable(
   'accounts',
@@ -54,7 +54,7 @@ export const account = pgTable(
       .$onUpdate(() => new Date()),
   },
   (table) => [index('account_userId_idx').on(table.userId)],
-)
+);
 
 export const verification = pgTable(
   'verifications',
@@ -70,4 +70,4 @@ export const verification = pgTable(
       .$onUpdate(() => new Date()),
   },
   (table) => [index('verification_identifier_idx').on(table.identifier)],
-)
+);

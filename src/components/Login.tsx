@@ -1,140 +1,125 @@
 import { useState } from 'react';
 import type { AuthClient } from '#/lib/auth-client';
+import { useAppForm } from '#/hooks/login.form';
+import { z } from 'zod';
+import { Button } from './ui/button';
+import { useRouter } from '@tanstack/react-router';
 
-type LoginProps = {
-  authClient: AuthClient;
-};
-
-export default function Login({ authClient }: LoginProps) {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [name, setName] = useState('');
+export default function Login({ authClient }: { authClient: AuthClient }) {
   const [error, setError] = useState('');
-  const [loading, setLoading] = useState(false);
   const [isSignUp, setIsSignUp] = useState(false);
+  const router = useRouter();
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError('');
-    setLoading(true);
-
-    try {
-      if (isSignUp) {
-        const result = await authClient.signUp.email({
-          email,
-          password,
-          name,
+  const schema = z
+    .object({
+      name: z.string().optional().or(z.literal('')),
+      email: z.email(),
+      password: z.string(),
+    })
+    .superRefine((data, ctx) => {
+      if (isSignUp && !data.name) {
+        ctx.addIssue({
+          code: 'custom',
+          message: 'Name is required when signing up',
+          path: ['name'],
         });
-        if (result.error) {
-          setError(result.error.message || 'Sign up failed');
-        }
-      } else {
-        const result = await authClient.signIn.email({
-          email,
-          password,
-        });
-        if (result.error) {
-          setError(result.error.message || 'Sign in failed');
-        }
       }
-    } catch (err) {
-      setError('An unexpected error occurred');
-    } finally {
-      setLoading(false);
-    }
-  };
+    });
+
+  const form = useAppForm({
+    defaultValues: {
+      name: '',
+      email: '',
+      password: '',
+    } as z.input<typeof schema>,
+    validators: {
+      onBlur: schema,
+    },
+    onSubmit: async ({ value }) => {
+      const { name, email, password } = value;
+      setError('');
+
+      try {
+        if (isSignUp && name) {
+          const result = await authClient.signUp.email({
+            email,
+            password,
+            name,
+          });
+          if (result.error) {
+            setError(result.error.message || 'Sign up failed');
+          }
+        } else {
+          // await logIn({ data: { email, password } });
+          const result = await authClient.signIn.email({
+            email,
+            password,
+          });
+          if (result.error) {
+            setError(result.error.message || 'Sign in failed');
+          }
+        }
+      } catch (err) {
+        setError('An unexpected error occurred');
+      } finally {
+        router.invalidate();
+        router.navigate({ to: '/' });
+      }
+    },
+  });
+
   return (
-    <main className='demo-page demo-center'>
-      <section className='demo-panel w-full max-w-md'>
+    <main className='page-wrap px-4 pt-14 pb-8'>
+      <section className='island-shell rise-in relative overflow-hidden rounded-4xl px-6 py-10 sm:px-10 sm:py-14'>
         <p className='island-kicker mb-2'>Better Auth</p>
-        <h1 className='demo-title'>
+        <h1 className='display-title mb-5 max-w-3xl text-4xl leading-[1.02] font-bold tracking-tight text-sea-ink sm:text-6xl'>
           {isSignUp ? 'Create an account' : 'Sign in'}
         </h1>
-        <p className='demo-muted mt-2 mb-6 text-sm'>
+        <p className='mb-8 max-w-2xl text-base text-sea-ink-soft sm:text-lg'>
           {isSignUp
             ? 'Enter your information to create an account'
             : 'Enter your email below to login to your account'}
         </p>
 
-        <form onSubmit={handleSubmit} className='grid gap-4'>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            form.handleSubmit();
+          }}
+          className='grid gap-4'
+        >
           {isSignUp && (
-            <div className='grid gap-2'>
-              <label
-                htmlFor='name'
-                className='text-sm font-medium leading-none'
-              >
-                Name
-              </label>
-              <input
-                id='name'
-                type='text'
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                className='demo-input'
-                required
-              />
-            </div>
+            <form.AppField name='name'>
+              {(field) => (
+                <field.TextField label='Name' id='name' type='text' />
+              )}
+            </form.AppField>
           )}
-
-          <div className='grid gap-2'>
-            <label htmlFor='email' className='text-sm font-medium leading-none'>
-              Email
-            </label>
-            <input
-              id='email'
-              type='email'
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className='demo-input'
-              required
-            />
-          </div>
-
-          <div className='grid gap-2'>
-            <label
-              htmlFor='password'
-              className='text-sm font-medium leading-none'
-            >
-              Password
-            </label>
-            <input
-              id='password'
-              type='password'
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className='demo-input'
-              required
-              minLength={8}
-            />
-          </div>
-
-          {error && (
-            <div className='demo-alert demo-alert-danger'>
-              <p className='text-sm text-red-600'>{error}</p>
-            </div>
-          )}
-
-          <button
-            type='submit'
-            disabled={loading}
-            className='demo-button w-full'
-          >
-            {loading ? (
-              <span className='flex items-center justify-center gap-2'>
-                <span className='h-4 w-4 animate-spin rounded-full border-2 border-neutral-400 border-t-white dark:border-neutral-600 dark:border-t-neutral-900' />
-                <span>Please wait</span>
-              </span>
-            ) : isSignUp ? (
-              'Create account'
-            ) : (
-              'Sign in'
+          <form.AppField name='email'>
+            {(field) => (
+              <field.TextField label='Email' id='email' type='email' />
             )}
-          </button>
+          </form.AppField>
+          <form.AppField name='password'>
+            {(field) => (
+              <field.TextField label='Password' id='password' type='password' />
+            )}
+          </form.AppField>
+          <form.AppForm>
+            <form.SubmitButton label={isSignUp ? 'Create account' : 'Log in'} />
+          </form.AppForm>
         </form>
+        {error && (
+          <div className='demo-alert demo-alert-danger'>
+            <p className='text-sm text-red-600'>{error}</p>
+          </div>
+        )}
 
         <div className='mt-4 text-center'>
-          <button
+          <Button
             type='button'
+            variant='secondary'
             onClick={() => {
               setIsSignUp(!isSignUp);
               setError('');
@@ -144,7 +129,7 @@ export default function Login({ authClient }: LoginProps) {
             {isSignUp
               ? 'Already have an account? Sign in'
               : "Don't have an account? Sign up"}
-          </button>
+          </Button>
         </div>
 
         <p className='demo-muted mt-6 text-center text-xs'>
