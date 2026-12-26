@@ -87,11 +87,3 @@ function App() {
     </main>
   );
 }
-
-function Pending() {
-  return (
-    <main className='demo-page demo-center'>
-      <div className='h-5 w-5 animate-spin rounded-full border-2 border-neutral-200 border-t-neutral-900 dark:border-neutral-800 dark:border-t-neutral-100' />
-    </main>
-  );
-}
