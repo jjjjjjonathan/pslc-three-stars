@@ -1,27 +1,17 @@
-import { z } from 'zod'
+import { createTRPCRouter, publicProcedure } from './init';
+import CometAPI from '#/lib/comet';
+import type { TRPCRouterRecord } from '@trpc/server';
 
-import { createTRPCRouter, publicProcedure } from './init'
+const comet = new CometAPI(process.env.COMET_API_KEY || '');
 
-import type { TRPCRouterRecord } from '@trpc/server'
-
-const todos = [
-  { id: 1, name: 'Get groceries' },
-  { id: 2, name: 'Buy a new phone' },
-  { id: 3, name: 'Finish the project' },
-]
-
-const todosRouter = {
-  list: publicProcedure.query(() => todos),
-  add: publicProcedure
-    .input(z.object({ name: z.string() }))
-    .mutation(({ input }) => {
-      const newTodo = { id: todos.length + 1, name: input.name }
-      todos.push(newTodo)
-      return newTodo
-    }),
-} satisfies TRPCRouterRecord
+const cometRouter = {
+  listCompetitions: publicProcedure.query(async () => {
+    const data = await comet.listCompetitions();
+    return data;
+  }),
+} satisfies TRPCRouterRecord;
 
 export const trpcRouter = createTRPCRouter({
-  todos: todosRouter,
-})
-export type TRPCRouter = typeof trpcRouter
+  comet: cometRouter,
+});
+export type TRPCRouter = typeof trpcRouter;
