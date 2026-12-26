@@ -1,20 +1,12 @@
 import { createTRPCRouter, publicProcedure } from './init';
-
+import CometAPI from '#/lib/comet';
 import type { TRPCRouterRecord } from '@trpc/server';
+
+const comet = new CometAPI(process.env.COMET_API_KEY || '');
 
 const cometRouter = {
   listCompetitions: publicProcedure.query(async () => {
-    const response = await fetch(
-      `${process.env.COMET_LIVE_URL}/competition/list/active?organizationIdFilter=${process.env.COMET_ORGANIZATION_ID}`,
-      {
-        method: 'GET',
-        headers: {
-          API_KEY: process.env.COMET_API_KEY || '',
-        },
-      },
-    );
-
-    const data = await response.json();
+    const data = await comet.listCompetitions();
     return data;
   }),
 } satisfies TRPCRouterRecord;
