@@ -15,15 +15,25 @@ const cometRouter = {
     .input(
       z.object({
         competitionId: z.string(),
-        cursor: z.number().nullish(),
+        cursor: z.number().min(1).default(1),
       }),
     )
     .query(async ({ input }) => {
       const data = await comet.listCompetitionMatches(
         input.competitionId,
         -5,
-        1,
+        input.cursor,
       );
+      return {
+        matches: data.matches,
+        nextCursor: data.nextCursor,
+      };
+    }),
+
+  getCompetitionDetails: publicProcedure
+    .input(z.object({ id: z.string() }))
+    .query(async ({ input }) => {
+      const data = await comet.getCompetitionDetails(input.id);
       return data;
     }),
 } satisfies TRPCRouterRecord;

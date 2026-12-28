@@ -1,4 +1,4 @@
-import type { MatchList } from './types';
+import type { MatchList, CompetitionDetails } from './types';
 
 type Competition = {
   id: number;
@@ -45,11 +45,12 @@ export default class CometAPI {
     utcOffset: number,
     page: number,
   ) {
+    const pageSize = 11;
     const url = new URL(
       `${CometAPI.baseUrl}/competition/${competitionId}/matches/paginated/past/${utcOffset}`,
     );
     url.searchParams.set('page', page.toString(10));
-    url.searchParams.set('pageSize', '12');
+    url.searchParams.set('pageSize', pageSize.toString(10));
     url.searchParams.set('organizationIdFilter', CometAPI.cometOrganizationId);
 
     const response = await fetch(url, {
@@ -60,24 +61,34 @@ export default class CometAPI {
     });
 
     const data: MatchList = await response.json();
-    return data;
+    return {
+      matches: data.result.map((match) => ({
+        ...match,
+        dateTimeUTC: new Date(match.dateTimeUTC).toLocaleString('en-ca', {
+          weekday: 'short',
+          month: 'short',
+          day: 'numeric',
+          hour: 'numeric',
+          minute: '2-digit',
+        }),
+      })),
+      nextCursor: data.size / pageSize > page ? page + 1 : null,
+    };
+  }
+
+  async getCompetitionDetails(competitionId: string) {
+    const url = new URL(`${CometAPI.baseUrl}/competition/${competitionId}`);
+    url.searchParams.set('organizationIdFilter', CometAPI.cometOrganizationId);
+
+    const response = await fetch(url, {
+      method: 'GET',
+      headers: {
+        API_KEY: this.apiKey,
+      },
+    });
+
+    const data: CompetitionDetails = await response.json();
+
+    return { name: data.name, picture: data.picture };
   }
 }
-
-/*
-export const getPostsPage = createServerFn({ method: 'GET' })
-  .validator((data: unknown) => pageInput.parse(data))
-  .handler(async ({ data }) => {
-    // Replace with your DB query (e.g., cursor/offset + limit)
-    const rows = await db.posts.findMany({
-      skip: data.cursor,
-      take: data.limit,
-      orderBy: { createdAt: 'desc' },
-    })
-
-    const nextCursor =
-      rows.length === data.limit ? data.cursor + rows.length : undefined
-
-    return { items: rows, nextCursor }
-  })
-*/

@@ -16,6 +16,7 @@ import { Route as AuthedIndexRouteImport } from './routes/_authed/index'
 import { Route as DemoDrizzleRouteImport } from './routes/demo/drizzle'
 import { Route as DemoTanstackQueryRouteImport } from './routes/demo/tanstack-query'
 import { Route as AuthedCompetitionsIdRouteImport } from './routes/_authed/competitions/$id'
+import { Route as AuthedMatchesIdRouteImport } from './routes/_authed/matches/$id'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as ApiTrpcSplatRouteImport } from './routes/api.trpc.$'
 import { Route as DemoFormAddressRouteImport } from './routes/demo/form.address'
@@ -55,6 +56,11 @@ const AuthedCompetitionsIdRoute = AuthedCompetitionsIdRouteImport.update({
   path: '/competitions/$id',
   getParentRoute: () => AuthedRouteRoute,
 } as any)
+const AuthedMatchesIdRoute = AuthedMatchesIdRouteImport.update({
+  id: '/matches/$id',
+  path: '/matches/$id',
+  getParentRoute: () => AuthedRouteRoute,
+} as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   id: '/api/auth/$',
   path: '/api/auth/$',
@@ -83,6 +89,7 @@ export interface FileRoutesByFullPath {
   '/demo/drizzle': typeof DemoDrizzleRoute
   '/demo/tanstack-query': typeof DemoTanstackQueryRoute
   '/competitions/$id': typeof AuthedCompetitionsIdRoute
+  '/matches/$id': typeof AuthedMatchesIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/demo/form/address': typeof DemoFormAddressRoute
@@ -95,6 +102,7 @@ export interface FileRoutesByTo {
   '/demo/tanstack-query': typeof DemoTanstackQueryRoute
   '/': typeof AuthedIndexRoute
   '/competitions/$id': typeof AuthedCompetitionsIdRoute
+  '/matches/$id': typeof AuthedMatchesIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/demo/form/address': typeof DemoFormAddressRoute
@@ -109,6 +117,7 @@ export interface FileRoutesById {
   '/demo/tanstack-query': typeof DemoTanstackQueryRoute
   '/_authed/': typeof AuthedIndexRoute
   '/_authed/competitions/$id': typeof AuthedCompetitionsIdRoute
+  '/_authed/matches/$id': typeof AuthedMatchesIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/demo/form/address': typeof DemoFormAddressRoute
@@ -123,6 +132,7 @@ export interface FileRouteTypes {
     | '/demo/drizzle'
     | '/demo/tanstack-query'
     | '/competitions/$id'
+    | '/matches/$id'
     | '/api/auth/$'
     | '/api/trpc/$'
     | '/demo/form/address'
@@ -135,6 +145,7 @@ export interface FileRouteTypes {
     | '/demo/tanstack-query'
     | '/'
     | '/competitions/$id'
+    | '/matches/$id'
     | '/api/auth/$'
     | '/api/trpc/$'
     | '/demo/form/address'
@@ -148,6 +159,7 @@ export interface FileRouteTypes {
     | '/demo/tanstack-query'
     | '/_authed/'
     | '/_authed/competitions/$id'
+    | '/_authed/matches/$id'
     | '/api/auth/$'
     | '/api/trpc/$'
     | '/demo/form/address'
@@ -217,6 +229,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedCompetitionsIdRouteImport
       parentRoute: typeof AuthedRouteRoute
     }
+    '/_authed/matches/$id': {
+      id: '/_authed/matches/$id'
+      path: '/matches/$id'
+      fullPath: '/matches/$id'
+      preLoaderRoute: typeof AuthedMatchesIdRouteImport
+      parentRoute: typeof AuthedRouteRoute
+    }
     '/api/auth/$': {
       id: '/api/auth/$'
       path: '/api/auth/$'
@@ -251,11 +270,13 @@ declare module '@tanstack/react-router' {
 interface AuthedRouteRouteChildren {
   AuthedIndexRoute: typeof AuthedIndexRoute
   AuthedCompetitionsIdRoute: typeof AuthedCompetitionsIdRoute
+  AuthedMatchesIdRoute: typeof AuthedMatchesIdRoute
 }
 
 const AuthedRouteRouteChildren: AuthedRouteRouteChildren = {
   AuthedIndexRoute: AuthedIndexRoute,
   AuthedCompetitionsIdRoute: AuthedCompetitionsIdRoute,
+  AuthedMatchesIdRoute: AuthedMatchesIdRoute,
 }
 
 const AuthedRouteRouteWithChildren = AuthedRouteRoute._addFileChildren(

@@ -58,3 +58,12 @@ export interface Facility {
   latitude?: number;
   longitude?: number;
 }
+
+export interface CompetitionDetails {
+  id: number;
+  name: string;
+  picture: string;
+  showStandings: boolean;
+  showGoalDifference: boolean;
+  showStats: boolean;
+}
